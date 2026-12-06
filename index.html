@@ -516,6 +516,8 @@ Object.assign(Q,{
     q:'학습지에 적어 둔 단서로 둘째 자리 숫자를 계산해 넣자.',a:['6'],ph:'숫자 하나',
     h:['일지 2쪽을 다시 읽어 보자. 가방에 있다.','달의 위상과 관계있는 천체의 수 + 빛이 부딪힌 거울의 수.']},
 });
+/* 미니게임 기록 다시 보기 (학습지 숫자 다시 확인) */
+const RECBOX=(n,label,val)=>`<div class="scrap">📝 <b>기록 다시 보기</b><br>학습지 <b>${n}번 칸</b> · ${label}: <b style="font-size:1.35em;color:#ffd36b">${val}</b></div>`;
 /* 붙어 있는 낡은 사진 (NASA 사진) */
 const PH=(src,cap,w)=>`<figure style="margin:8px auto;max-width:${w||260}px;background:#d9d2bf;padding:6px 6px 4px;transform:rotate(-1.2deg);box-shadow:0 3px 10px #000a"><img src="${src}" alt="${cap}" style="display:block;width:100%;filter:sepia(.25) brightness(.85) contrast(1.05)"><figcaption style="font-size:11px;color:#4a4436;text-align:center;margin-top:3px">${cap}</figcaption></figure>`;
 /* 망원경 속 북쪽 하늘 (별의 일주 운동) */
@@ -1202,7 +1204,7 @@ const ACT={
     if(!S.solved.Q1)return quiz('Q1');
     if(!S.solved.Q4)return quiz('Q4');
     if(!S.flags.maze)return wireMaze();
-    story('회로판','<p>전구 세 개가 희미하게 켜져 있다. 회로는 이제 이어져 있다.</p>','돌아간다');
+    story('회로판','<p>전구 세 개가 희미하게 켜져 있다. 회로는 이제 이어져 있다.</p>'+RECBOX(2,'불이 켜진 전구','3개'),'돌아간다');
   },
   drawerR(){
     if(S.solved.Q2){SND.creak();return go('drawerR',[...scene.querySelectorAll('.spot')][2])}
@@ -1233,7 +1235,7 @@ const ACT={
     hiddenGame();
   },
   reflect(){
-    if(S.flags.reflect)return story('빛 감지기','<p>감지기가 초록빛으로 빛나고 있다. 문 쪽에서 딸깍, 소리가 났다.</p>','돌아간다');
+    if(S.flags.reflect)return story('빛 감지기','<p>감지기가 초록빛으로 빛나고 있다. 문 쪽에서 딸깍, 소리가 났다.</p>'+RECBOX(4,'빛이 부딪힌 거울','3개'),'돌아간다');
     reflectGame();
   },
   darkGate(){
@@ -1274,7 +1276,7 @@ Object.assign(ACT,{
     quiz('QB4',()=>{SND.unlock();toast('자물쇠가 툭 떨어졌다.');setTimeout(()=>{SND.creak();go('bdrawer_open',scene.querySelector('.spot'))},300)});
   },
   simon(){
-    if(S.flags.simon)return story('소리 버튼들','<p>믹서 화면에 「4판 통과」라는 글자가 깜빡인다.</p>','돌아간다');
+    if(S.flags.simon)return story('소리 버튼들','<p>믹서 화면에 「4판 통과」라는 글자가 깜빡인다.</p>'+RECBOX(6,'믹서에서 넘긴 판','4판'),'돌아간다');
     simonGame();
   },
   cabLock(){
@@ -1282,7 +1284,7 @@ Object.assign(ACT,{
     quiz('QG6',()=>{S.flags.cabOpen=true;SND.unlock();toast('자물쇠가 풀렸다. 도구함 문이 저절로 열린다.');setTimeout(()=>{SND.creak();go('gcab_open',scene.querySelector('.spot'))},300)});
   },
   memory(){
-    if(S.flags.memory)return story('칸마다 꽂힌 카드','<p>카드가 모두 앞면으로 놓여 있다. 짝은 모두 6쌍이었다.</p>','돌아간다');
+    if(S.flags.memory)return story('칸마다 꽂힌 카드','<p>카드가 모두 앞면으로 놓여 있다. 짝은 모두 6쌍이었다.</p>'+RECBOX(8,'맞춘 카드 짝','6쌍'),'돌아간다');
     memoryGame();
   },
   microMirror(held){
@@ -1310,7 +1312,7 @@ Object.assign(ACT,{
     quiz('QN3');
   },
   sort(){
-    if(S.flags.sort)return story('쟁반 두 개','<p>행성 카드가 지구형 행성, 목성형 행성 두 쟁반에 가지런히 나뉘어 있다.</p>','돌아간다');
+    if(S.flags.sort)return story('쟁반 두 개','<p>행성 카드가 지구형 행성, 목성형 행성 두 쟁반에 가지런히 나뉘어 있다.</p>'+RECBOX(10,'목성형 행성 카드','4장'),'돌아간다');
     sortGame();
   },
   nGate(){
@@ -1335,11 +1337,12 @@ Object.assign(ACT,{
   },
   organ(held){
     const Q={heart:'QP4',lung:'QP5',stomach:'QP2',liver:'QP3'};
+    if(!held&&['heart','lung','stomach','liver'].every(k=>S.flags['p_'+k]))return story('인체 모형','<p>모형의 가슴이 천천히 오르내린다. 빈자리는 모두 채워졌다.</p>'+RECBOX(12,'인체 모형에 끼운 장기','4개'),'돌아간다');
     if(!held){const miss=['heart','lung','stomach','liver'].filter(k=>!S.flags['p_'+k]).map(k=>ITEMS[k].n.replace(' 부품',''));
       return story('텅 빈 인체 모형',`<p>모형의 장기가 모두 빠져 있다. 빈자리에 맞는 부품을 찾아 가방에서 골라 끼우자.</p><div class="scrap">아직 빈자리 — ${miss.join(', ')}</div>`,'돌아간다')}
-    quiz(Q[held],()=>{take(held);S.flags['p_'+held]=1;SND.heart();render();
+    quiz(Q[held],()=>{take(held);S.flags['p_'+held]=1;SND.heart();render();AFTER[Q[held]]&&AFTER[Q[held]]();
       if(['heart','lung','stomach','liver'].every(k=>S.flags['p_'+k]))setTimeout(()=>story('모형이 눈을 떴다',`<div class="scrap">마지막 부품을 끼우자 모형의 가슴이 오르내리고, 배 속에서 꾸르륵 소리가 난다.<br>감겨 있던 모형의 눈이 천천히 떠진다. 그리고 복도 문을 가리킨다.</div>`,'계속',()=>
-        wsShow({who:'journal',text:'모형에 장기를 몇 개 끼웠는지 적어.<br>…이제 이 아이도 숨을 쉬고, 먹고, 피가 돈다.',slot:{n:12,t:'인체 모형에 끼운 장기 수'}})),600)});
+        wsShow({who:'journal',text:'모형에 끼운 장기는 <b style="font-size:1.35em;color:#8b1e1e">4개</b>. 학습지 12번 칸에 <b>4</b>를 적어.<br>…이제 이 아이도 숨을 쉬고, 먹고, 피가 돈다.',slot:{n:12,t:'인체 모형에 끼운 장기 수 : <b>4개</b>'}})),600)});
   },
   pGate(){
     const left=[];
@@ -1395,7 +1398,7 @@ function sortGame(){
     if(b.dataset.k===deck[0][1]){ok++;deck.shift();SND.tone(480+ok*60,.08);$('#mgc').textContent=ok+' / 8';say('');
       if(!deck.length){stop();busyS=true;S.flags.sort=true;SND.unlock();$('#sc').textContent='완료!';
         setTimeout(()=>story('카드를 모두 나눠 담았다',`<div class="scrap">마지막 카드를 담자 목성형 행성 쟁반 바닥에서 무언가 반짝인다.<br>검은 끈이 묶인 열쇠다. 쟁반 바닥에 연필 글씨. 「크고 가벼운 쪽에 숨겼어.」</div>`,'계속',()=>{
-          wsShow({who:'bone',text:'분류 끝~ 목성형 행성 카드가 몇 장이었는지 적어 둬.<br>나는 지구형이야. 뼈가 단단하거든.',slot:{n:10,t:'목성형 행성 이름표(카드)의 수'}})}),700);return}
+          wsShow({who:'bone',text:'분류 끝~ 목성형 행성 카드는 <b style="font-size:1.35em;color:#ffd36b">4장</b>!<br>학습지 10번 칸에 <b>4</b> 적어 둬. 나는 지구형이야. 뼈가 단단하거든.',slot:{n:10,t:'목성형 행성 이름표(카드)의 수 : <b>4장</b>'}})}),700);return}
       show()}
     else{SND.bad();left=Math.max(1,left-3);say('지지직! 3초가 줄었다.',false);$('#sc').classList.add('bad');setTimeout(()=>$('#sc').classList.remove('bad'),400);deck.push(deck.shift());show()}});
   show();
@@ -1426,7 +1429,7 @@ function memoryGame(){
     if(cards[a.dataset.i].k===cards[b.dataset.i].k){a.classList.add('ok');b.classList.add('ok');ok++;SND.tone(500+ok*80,.1);$('#mgc').textContent=ok+' / 6 쌍';
       if(ok===6){S.flags.memory=true;SND.unlock();say('모든 짝을 찾았다!',true);
         setTimeout(()=>story('6쌍 모두 찾았다',`<div class="scrap">마지막 짝을 맞추자 카드들이 한꺼번에 툭 떨어진다.<br>카드 뒷면마다 같은 글씨가 적혀 있다. 「여기서 나가게 해 줘.」</div>`,'계속',()=>{
-          wsShow({who:'bone',text:'짝 맞추기 끝~ 몇 쌍이었는지 적어 둬.<br>나는 짝이 없어. 뼈만 있거든. …농담이야.',slot:{n:8,t:'장비함 카드 짝의 수'}})}),900)}}
+          wsShow({who:'bone',text:'짝 맞추기 끝~ 찾은 짝은 <b style="font-size:1.35em;color:#ffd36b">6쌍</b>!<br>학습지 8번 칸에 <b>6</b> 적어 둬. 나는 짝이 없어. 뼈만 있거든. …농담이야.',slot:{n:8,t:'장비함 카드 짝의 수 : <b>6쌍</b>'}})}),900)}}
     else{busyM=true;b.classList.add('bad');a.classList.add('bad');SND.bad();setTimeout(()=>{a.classList.remove('up','bad');b.classList.remove('up','bad');busyM=false},800)}});
 }
 
@@ -1451,7 +1454,7 @@ function simonGame(){
     got++;if(got===seq.length){busyS=true;round++;
       if(round===LENS.length){S.flags.simon=true;SND.unlock();$('#sm').textContent='4판 통과!';say('믹서 화면에 「4판 통과」가 뜬다.',true);
         setTimeout(()=>story('4판 통과',`<div class="scrap">마지막 소리가 끝나자 믹서의 모든 불이 한꺼번에 꺼진다.<br>그리고 스피커에서… 박수 소리. 이 방에는 나밖에 없는데.</div>`,'계속',()=>{
-          wsShow({who:'bone',text:'오~ 귀 좋은데? 몇 판 넘겼는지 적어 둬~<br>나는 귀가 없어서 이런 거 못 해. 뼈만 있거든.',slot:{n:6,t:'믹서에서 넘긴 판 수'}})}),900)}
+          wsShow({who:'bone',text:'오~ 귀 좋은데? 넘긴 판은 <b style="font-size:1.35em;color:#ffd36b">4판</b>!<br>학습지 6번 칸에 <b>4</b> 적어 둬~ 나는 귀가 없어서 이런 거 못 해. 뼈만 있거든.',slot:{n:6,t:'믹서에서 넘긴 판 수 : <b>4판</b>'}})}),900)}
       else{say('통과! 다음 판.',true);setTimeout(()=>{say('');next()},1100)}}});
   next();
 }
@@ -1516,7 +1519,7 @@ function reflectGame(){
     svg.querySelectorAll('.mir').forEach(el=>el.onclick=()=>{if(done)return;const k=el.dataset.k;M[k]=M[k]==='/'?'\\':'/';SND.tone(700,.05,{vol:.03});draw()});
     if(t.win&&!done){done=true;S.flags.reflect=true;SND.unlock();say('빛이 감지기에 닿았다!',true);
       setTimeout(()=>story('감지기가 초록빛으로 바뀐다',`<div class="scrap">빛이 감지기에 닿자 붉던 불이 초록빛으로 바뀐다. 문 안쪽에서 딸깍, 걸쇠가 풀리는 소리.<br>…그리고 거울 쪽에서 누가 박수를 친다. 한 번, 두 번.</div>`,'계속',()=>{
-        wsShow({who:'bone',text:'오~ 빛 길 만들었네? 빛이 거울에 몇 번 부딪혔는지 셌어?<br>세어서 적어 둬~ 나중에 문 열 때 필요하거든.',slot:{n:4,t:'빛이 부딪힌 거울의 수'}})}),900)}
+        wsShow({who:'bone',text:'오~ 빛 길 만들었네? 빛이 부딪힌 거울은 <b style="font-size:1.35em;color:#ffd36b">3개</b>!<br>학습지 4번 칸에 <b>3</b> 적어 둬~ 나중에 문 열 때 필요하거든.',slot:{n:4,t:'빛이 부딪힌 거울의 수 : <b>3개</b>'}})}),900)}
   }
   draw();
 }
@@ -1530,7 +1533,7 @@ function wireMaze(){
   mazeGame($('#mz'),{cols:8,rows:5,seed:20261013,bulbs:3,decoys:3,goalTag:'⏻',startTag:'🔋',onWin:lit=>{
     S.flags.maze=true;SND.unlock();
     story('전구가 켜졌다',`<div class="scrap">회로가 이어지자 지나온 길의 전구들이 하나씩 켜진다.<br>…그리고 꺼진 전구들 쪽에서 누가 숨을 내쉬는 소리.</div>`,'계속',()=>{
-      wsShow({who:'bone',text:`어이 거기~ 방금 불 켜진 전구 몇 개였는지 셌지?<br>안 적으면 까먹는다~ 나도 그래서 뼈만 남았잖아.`,slot:{n:2,t:'회로 미로에서 불이 켜진 전구 수'}})});
+      wsShow({who:'bone',text:`어이 거기~ 방금 불 켜진 전구, <b style="font-size:1.35em;color:#ffd36b">3개</b>였어!<br>학습지 2번 칸에 <b>3</b> 적어~ 안 적으면 까먹는다. 나도 그래서 뼈만 남았잖아.`,slot:{n:2,t:'회로 미로에서 불이 켜진 전구 수 : <b>3개</b>'}})});
   }});
 }
 const AFTER={
