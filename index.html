@@ -921,8 +921,8 @@ function itemView(k){
 
 /* ═════════ 대화 상자 ═════════ */
 function open(html,wide){clearInterval(card._rt);card.classList.remove('reading');card.classList.toggle('wide',!!wide);card.innerHTML=html;veil.classList.add('on');card.scrollTop=0}
-/* 글이 나오면 4초 동안 읽기만 (버튼 잠금) */
-const READ_SEC=(window.__READSEC??4);
+/* 글이 나오면 3초 동안 읽기만 (버튼 잠금) */
+const READ_SEC=(window.__READSEC??3);
 const READ_SEEN=new Set();
 function readHold(key,sec=READ_SEC){
   if(sec<=0)return;
@@ -1003,7 +1003,7 @@ function solve(k,after){
   render();veil.classList.add('on');
 }
 
-/* ── 틀렸을 때: 5→10→15초(그 뒤 계속 15초) 기다림 + 뼈 선배 / 으스스한 일 ── */
+/* ── 틀렸을 때: 3→6→10초(그 뒤 계속 10초) 기다림 + 뼈 선배 / 으스스한 일 ── */
 const MOCK=[
   [()=>'찍었지? 다 봤어 ㅋ',()=>'음~ 그건 아니지~',()=>'문제 다시 읽어 봐~ 천천히~',()=>'보기를 다 눌러 볼 생각이었지?'],
   [()=>'이 속도면 졸업 전엔 나가겠네~',()=>'나도 그렇게 찍다가 뼈만 남았어.',()=>`${josa(F(1),'은는')} 이거 한 번에 맞혔는데?`,()=>'천천히. 문제는 도망 안 가.'],
@@ -1016,7 +1016,7 @@ const SPOOK=[
 ];
 function miss(k){
   S.wrongs[k]=(S.wrongs[k]||0)+1;SND.bad();
-  const lv=Math.min(S.wrongs[k],3)-1, secs=5*Math.min(S.wrongs[k],3);
+  const lv=Math.min(S.wrongs[k],3)-1, secs=[3,6,10][lv];
   const mock=Math.random()<.5;
   const ans=$('#ans');if(!ans)return;
   const lk=document.createElement('div');lk.className='lock';
@@ -1062,7 +1062,7 @@ function hintMaze(k,after){
   mazeGame($('#mz'),{cols:7,rows:5,seed:Math.floor(Math.random()*1e6),goalTag:'📻',onWin:()=>{
     S.hints++;S.hintShown[k]=(S.hintShown[k]||0)+1;SND.radio();
     const h=Q[k].h[S.hintShown[k]-1];
-    wsShow({who:'teacher',text:`치익… 들리니? ${TEACHER_CALL}야.<br>${h}`,slot:null,delay:0,btn:'알겠어요'},()=>quiz(k,after));
+    wsShow({who:'teacher',text:`치익… 들리니? ${TEACHER_CALL}이야.<br>${h}`,slot:null,delay:0,btn:'알겠어요'},()=>quiz(k,after));
   }});
 }
 
@@ -1166,7 +1166,7 @@ function wsNext(){
   const it=wsQ.shift();if(!it){wsOn=false;$('#ws').classList.remove('on');return}
   wsOn=true;const [o,cb]=it;const box=$('#ws');
   const who={teacher:{nm:`${TEACHER_CALL} 무전`,av:imgOr('teacher_radio.png',RADIO)},bone:{nm:'뼈 선배',av:imgOr('skel_peek.png',SKULL)},journal:{nm:'선배의 일지',av:''}}[o.who];
-  const d=o.delay??(window.__READSEC===0?0:(o.slot?10:4));
+  const d=o.delay??(window.__READSEC===0?0:(o.slot?10:3));
   box.innerHTML=`<div class="wsbox ${o.who}">${o.who==='teacher'?'<div class="static"></div>':''}
     <div class="wshead">${who.av?`<div class="av">${who.av}</div>`:''}<div class="nm">${who.nm}</div></div>
     <div class="wstext">${o.text}</div>${o.slot?`<div class="wsslot">📝 <b>학습지 ${typeof o.slot.n==='number'?o.slot.n+'번':o.slot.n} 칸</b> — ${o.slot.t}</div>`:''}
@@ -1560,19 +1560,19 @@ function onEnter(id){
   if(JUMPSCARE&&id==='prep'&&S.solved.QP1&&!S.seen.scare){S.seen.scare=1;setTimeout(()=>jumpScare({img:'scare_model.jpg',
     t:'…방금 뭐였지?',s:'눈앞에 인체 모형의 얼굴이 있었다. 눈을 번쩍 뜨고.<br>정신을 차리고 보니 인체 모형은 <b>서랍장 옆</b>에 서 있다. 아까는 방 한가운데 있었는데.<br>모형의 눈이 이쪽을 보고 있다.'}),1600)}
   if(id==='prep'&&!S.seen.prepIntro){S.seen.prepIntro=1;SND.whisper();
-    setTimeout(()=>wsShow({who:'teacher',text:`치익… 과학준비실이구나. ${TEACHER_CALL}야. 여기가 마지막 방이야.<br>일식과 월식 실험 도구가 있는 곳이야. 복도 문만 열면 밖으로 나올 수 있어.`,btn:'알겠어'}),700)}
+    setTimeout(()=>wsShow({who:'teacher',text:`치익… 과학준비실이구나. ${TEACHER_CALL}이야. 여기가 마지막 방이야.<br>일식과 월식 실험 도구가 있는 곳이야. 복도 문만 열면 밖으로 나올 수 있어.`,btn:'알겠어'}),700)}
   if(id==='nurse'&&!S.seen.nurseIntro){S.seen.nurseIntro=1;SND.whisper();
-    setTimeout(()=>wsShow({who:'teacher',text:`치익… 천문 동아리방이구나. ${TEACHER_CALL}야.<br>여긴 행성의 방이야. 동아리방 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
+    setTimeout(()=>wsShow({who:'teacher',text:`치익… 천문 동아리방이구나. ${TEACHER_CALL}이야.<br>여긴 행성의 방이야. 동아리방 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
   if(id==='gh'&&!S.seen.ghIntro){S.seen.ghIntro=1;SND.whisper();
-    setTimeout(()=>wsShow({who:'teacher',text:`치익… 옥상 관측소구나. ${TEACHER_CALL}야.<br>여긴 별과 지구의 움직임을 보는 곳이야. 계단 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
+    setTimeout(()=>wsShow({who:'teacher',text:`치익… 옥상 관측소구나. ${TEACHER_CALL}이야.<br>여긴 별과 지구의 움직임을 보는 곳이야. 계단 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
   if(id==='lab'&&!S.seen.labIntro){S.seen.labIntro=1;
-    setTimeout(()=>{SND.chalk();wsShow({who:'teacher',text:`치익… 치지직… 들리니? ${TEACHER_CALL}야.<br>과학실에 갇혔다고? 침착해. 이 무전기로 도와줄게.<br>노란 점을 하나씩 눌러 살펴봐. 학습지 알림이 뜨면 그때 적으면 돼.`,btn:'알겠어'})},500)}
+    setTimeout(()=>{SND.chalk();wsShow({who:'teacher',text:`치익… 치지직… 들리니? ${TEACHER_CALL}이야.<br>과학실에 갇혔다고? 침착해. 이 무전기로 도와줄게.<br>노란 점을 하나씩 눌러 살펴봐. 학습지 알림이 뜨면 그때 적으면 돼.`,btn:'알겠어'})},500)}
   if(id==='board'&&S.flags.power&&!S.seen.boardRed){S.seen.boardRed=1;SND.whisper()}
   if(id==='dark'&&!S.seen.darkIntro){S.seen.darkIntro=1;toast('손전등을 켰다. 손가락을 움직여 비춰 보자.');
-    setTimeout(()=>wsShow({who:'teacher',text:`치익… 암실까지 왔구나. ${TEACHER_CALL}야.<br>여긴 달의 방이야. 철문은 빛으로만 열린대.`,btn:'알겠어'}),900)}
+    setTimeout(()=>wsShow({who:'teacher',text:`치익… 암실까지 왔구나. ${TEACHER_CALL}이야.<br>여긴 달의 방이야. 철문은 빛으로만 열린대.`,btn:'알겠어'}),900)}
   if(id==='dmirror'&&S.solved.QD3&&!S.seen.ghostSeen){S.seen.ghostSeen=1;SND.heart()}
   if(id==='bc'&&!S.seen.bcIntro){S.seen.bcIntro=1;SND.radio();
-    setTimeout(()=>wsShow({who:'teacher',text:`치익… 방송실이구나. ${TEACHER_CALL}야.<br>여긴 태양의 방이야. 복도로 나가는 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
+    setTimeout(()=>wsShow({who:'teacher',text:`치익… 방송실이구나. ${TEACHER_CALL}이야.<br>여긴 태양의 방이야. 복도로 나가는 문에도 숫자 다이얼이 있대.`,btn:'알겠어'}),700)}
   if(id==='bwin'&&S.flags.tapePlayed&&!S.seen.shadow2){S.seen.shadow2=1;SND.heart()}
 }
 
@@ -1652,7 +1652,7 @@ function howTo(st){
       <li>📝 <b>학습지 알림</b>이 뜨면 번호 칸에 적어요. 적은 내용으로 <b>문 비밀번호</b>를 직접 계산해요.</li>
       <li>🎒 주운 물건은 아래 <b>가방</b>에 들어가요. 물건을 누르고 <b>손에 든다</b> → 쓸 곳을 누르면 사용!</li>
       <li>📡 막히면 <b>힌트 받기</b>를 눌러요. 미로 게임을 풀면 가람쌤이 무전으로 힌트를 줘요.</li>
-      <li>⏳ 글은 <b>4초 동안</b> 천천히 읽어요. 틀리면 <b>5초 → 10초 → 15초</b> 기다려야 해요.</li>
+      <li>⏳ 글은 <b>3초 동안</b> 천천히 읽어요. 틀리면 <b>3초 → 6초 → 10초</b> 기다려야 해요.</li>
     </ol>
     <div><button class="go pri" id="goBtn" disabled>다 읽었어요 · 탐험 시작 (<span id="goN">20</span>)</button></div></div>`;
   let n=(window.__READSEC??20);const b=$('#goBtn');const goN=$('#goN');if(goN)goN.textContent=n;
