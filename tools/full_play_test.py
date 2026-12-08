@@ -7,6 +7,7 @@ async def main():
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
     pg=await b.new_page(viewport={'width':1180,'height':820})
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
+    await pg.route('**/*',lambda r: r.continue_() if 'localhost' in r.request.url else r.abort())
     await pg.add_init_script('window.__READSEC=0'); await pg.goto('http://localhost:8765/index.html?ban=2-1'); await pg.wait_for_timeout(800)
     await pg.click('#startBtn'); await pg.wait_for_timeout(300)
     for _ in range(3):
@@ -28,9 +29,9 @@ async def main():
     await spot('복도 끝 문'); await spot('과학실 문'); await pg.click('#x'); await W(2200); await ws()
     # 교탁: 일부러 틀리기
     await spot('교탁'); await spot('출석부')
-    await choose('위성'); await W(1200); await pg.screenshot(path=SH+'10_wrong1.png')
-    await W(4200); await choose('혜성'); await W(1500)
-    await W(10500); await choose('소행성'); await cont()
+    await choose('위성'); await W(300); print('lock1',await pg.text_content('#cnt')); await W(900); await pg.screenshot(path=SH+'10_wrong1.png')
+    await W(4200); await choose('혜성'); await W(300); print('lock2',await pg.text_content('#cnt')); await W(1200)
+    await W(10500); await choose('위성'); await W(300); print('lock3',await pg.text_content('#cnt')); await W(10500); await choose('소행성'); await cont()
     await pg.click('.pick',force=True); await W(500)
     await back()
     await spot('사물함'); await spot('실험복'); await choose('위성'); await cont()
@@ -63,7 +64,7 @@ async def main():
       await pg.mouse.move(x,y,steps=6)
     await pg.mouse.up(); await W(900)
     await pg.click('#x'); await W(500); await ws()
-    await spot('오른쪽 서랍'); await pg.fill('#inp','2'); await pg.click('#chk'); await W(400); await cont(); await W(1600)
+    await spot('오른쪽 서랍'); await pg.fill('#inp','2'); await pg.click('#chk'); await W(400); await cont(); await W(600); await pg.screenshot(path=SH+'20_drawer_ws.png'); await ws(); await W(1600)
     for _ in range(2):
       await pg.click('.pick >> nth=0',force=True); await W(400)
     await back(); await spot('아래 서랍')
@@ -71,7 +72,7 @@ async def main():
       await pg.click('.pick >> nth=0',force=True); await W(400)
     await back(); await back()
     await pg.click('.it[data-k=key_dark]'); await W(300); await pg.click('#hold'); await W(500)
-    await spot('뒷문'); await W(400)
+    await spot('뒷문'); await W(400); await pg.screenshot(path=SH+'21_gate_calc.png')
     await pg.fill('#inp','5'); await pg.click('#chk'); await W(400); await cont(); await W(600)
     await pg.click('#x'); await W(2400); await ws()
     await pg.mouse.move(700,420); await W(300)
